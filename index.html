@@ -1,115 +1,164 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Студия «GERMAN-ART» — Запись на мастер-классы</title>
-
-
-<style>
-  /* Основные цвета и шрифты страницы */
-  :root {
-    --primary: #1e3a8a;
-    --accent: #059669;
-    --warn: #d97706;
-    --bg: #f8fafc;
-    --card: #ffffff;
-    --text: #1e293b;
-    --muted: #64748b;
-    --border: #e2e8f0;
-  }
-  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
-
-  /* Верхняя синяя шапка сайта */
-  header { background: var(--primary); color: #fff; padding: 28px 16px; text-align: center; }
-  header h1 { margin: 0 0 8px; font-size: 24px; letter-spacing: 0.5px; }
-  header p { margin: 0; opacity: 0.9; font-size: 15px; }
-
-  /* Основной контейнер и плашка с условиями оплаты */
-  .container { max-width: 820px; margin: 24px auto; padding: 0 16px; }
-  .notice-banner {
-    background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af;
-    padding: 14px 18px; border-radius: 10px; margin-bottom: 24px; font-size: 14px;
-  }
-
-  /* Сетка и внешний вид карточек мастер-классов */
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 18px; }
-  .card {
-    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-    padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-  }
-  .badge {
-    display: inline-block; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; margin-bottom: 10px;
-  }
-  .badge-open { background: #d1fae5; color: #065f46; }
-  .badge-closed { background: #fef3c7; color: #92400e; }
-  .card h2 { margin: 0 0 8px; font-size: 19px; }
-  .meta { display: flex; gap: 16px; font-size: 14px; color: var(--muted); margin-bottom: 12px; font-weight: 500; }
-  .desc { font-size: 14px; color: #475569; margin-bottom: 14px; }
-  .terms {
-    background: #f1f5f9; padding: 8px 12px; border-radius: 6px; font-size: 12px;
-    color: #334155; margin-bottom: 16px; font-weight: 500;
-  }
-
-  /* Кнопки на карточках и в окнах */
-  .btn {
-    width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 15px;
-    font-weight: 600; cursor: pointer; transition: 0.15s; text-align: center; text-decoration: none; display: inline-block;
-  }
-  .btn-open { background: var(--accent); color: #fff; }
-  .btn-open:hover { background: #047857; }
-  .btn-wait { background: var(--warn); color: #fff; }
-  .btn-wait:hover { background: #b45309; }
-  .btn-vk { background: #0077ff; color: #fff; margin-top: 12px; }
-  .btn-vk:hover { background: #0066dd; }
-  .btn-cancel { background: #e2e8f0; color: #334155; }
-
-  /* Всплывающее окно для записи ученика */
-  .modal-bg {
-    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-    align-items: center; justify-content: center; padding: 16px; z-index: 50;
-  }
-  .modal {
-    background: #fff; border-radius: 14px; max-width: 440px; width: 100%; padding: 24px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-  }
-  .modal h3 { margin: 0 0 6px; font-size: 20px; }
-  .modal p.sub { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
-  .field { margin-bottom: 14px; }
-  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
-  .field input {
-    width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;
-  }
-  .days-grid { display: flex; flex-wrap: wrap; gap: 6px; }
-  .day-chip {
-    padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;
-    cursor: pointer; user-select: none; background: #fff;
-  }
-  .day-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .modal-actions { display: flex; gap: 10px; margin-top: 18px; }
-  .success-box { text-align: center; padding: 10px 0; }
-  .success-box h4 { margin: 0 0 8px; color: var(--accent); font-size: 18px; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Студия «GERMAN-ART» — Мастер-классы в Санкт-Петербурге</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f6f3ec;
+      color: #262422;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      background: #fbf9f5;
+      text-align: center;
+      padding: 36px 20px 30px;
+      border-bottom: 1px solid #dfd6c7;
+    }
+    header h1 {
+      font-family: 'Book Antiqua', Palatino, 'Palatino Linotype', Georgia, serif;
+      font-size: 30px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      letter-spacing: 1px;
+      color: #262321;
+      text-transform: uppercase;
+    }
+    header p {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: 0.4px;
+      color: #6b6359;
+    }
+    .vk-back-btn {
+      display: inline-block;
+      margin-top: 16px;
+      background: transparent;
+      color: #262422;
+      text-decoration: none;
+      padding: 8px 20px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      border: 1px solid #b89768;
+      transition: all 0.2s ease;
+    }
+    .vk-back-btn:hover { background: #262422; color: #f7f3eb; border-color: #262422; }
+    .container { max-width: 1040px; margin: 28px auto; padding: 0 20px; }
+    .notice-banner {
+      background: #524c48;
+      border-left: 3px solid #b89768;
+      color: #f5f0e8;
+      padding: 15px 20px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      margin-bottom: 28px;
+    }
+    .notice-banner strong { color: #dec092; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 24px; }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e3dbd0;
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 20px rgba(38, 36, 34, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(38, 36, 34, 0.08); }
+    .card h2 {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin: 10px 0 8px;
+      color: #1c1a19;
+      line-height: 1.25;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+    .badge-open { background: #eef3ec; color: #2f5233; border: 1px solid #c9d8c5; }
+    .badge-closed { background: #f7efe8; color: #8c5327; border: 1px solid #e3ccb8; }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #4a443d;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #efeae1;
+    }
+    .meta span { white-space: nowrap; }
+    .desc { font-size: 13.5px; color: #575047; line-height: 1.55; margin-bottom: 16px; }
+    .terms {
+      background: #f8f6f1;
+      border: 1px solid #ebe4d8;
+      color: #3d3832;
+      font-size: 12px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.2s;
+    }
+    .btn-open { background: #524c48; color: #f7f3eb; }
+    .btn-open:hover { background: #3d3835; }
+    .btn-wait { background: #f3ece1; color: #5c4938; border: 1px solid #cbb596; }
+    .btn-wait:hover { background: #e8decb; }
+    .btn-cancel { background: #efece6; color: #4a453e; }
+    .modal-bg { display:none; position:fixed; inset:0; background:rgba(28,26,25,0.6); align-items:center; justify-content:center; padding:16px; z-index:100; }
+    .modal { background:#fff; border-radius:12px; max-width:440px; width:100%; padding:24px; border:1px solid #dfd6c7; }
+    .modal h3 { font-family:'Inter', sans-serif; font-size:21px; font-weight:700; margin:0 0 4px; color:#1c1a19; }
+    .modal .sub { font-size:13px; color:#6b6359; margin:0 0 16px; }
+    .field { margin-bottom:12px; }
+    .field label { display:block; font-size:12px; font-weight:600; color:#3d3832; margin-bottom:5px; }
+    .field input { width:100%; padding:9px 11px; border:1px solid #d4cab9; border-radius:6px; font-size:14px; background:#fcfbf9; }
+    .days-grid { display:flex; flex-wrap:wrap; gap:6px; }
+    .day-chip { padding:6px 10px; border:1px solid #d4cab9; border-radius:6px; font-size:12px; cursor:pointer; background:#faf8f4; }
+    .day-chip.active { background:#262422; color:#f7f3eb; border-color:#262422; }
+    .modal-actions { display:flex; gap:8px; margin-top:16px; }
+  </style>
 </head>
 <body>
 
   <header>
     <h1>Студия «GERMAN-ART»</h1>
     <p>Санкт-Петербург • Анонсы мастер-классов и онлайн-запись</p>
-    <div style="margin-top: 12px;">
-      <a href="https://vk.ru/german_art_spb" target="_blank" style="display: inline-block; background: rgba(255,255,255,0.16); color: #fff; text-decoration: none; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; border: 1px solid rgba(255,255,255,0.3);">
-        ← Вернуться в группу ВКонтакте
-      </a>
-    </div>
+    <a href="https://vk.ru/german_art_spb" target="_blank" class="vk-back-btn">← группа ВКонтакте</a>
   </header>
-
-
 
 <div class="container">
   <div class="notice-banner">
-    <strong>Важные условия:</strong> Выберите мастер-класс и оставьте заявку без предоплаты. После заявки мы свяжемся с вами, чтобы подобрать удобные дни и время. Все материалы предоставляются в студии.
+    <strong>Как проходит запись:</strong> Выберите один или несколько понравившихся мастер-классов и оставьте заявку на каждый из них. Мы свяжемся с вами, чтобы согласовать удобные дни и время. Все материалы предоставляются в студии <span style="opacity: 0.72; font-size: 12.5px;">(при желании можно прийти со своим любимым инструментом)</span>.
   </div>
 
   <!-- Сюда автоматически подгрузятся карточки мастер-классов -->
@@ -123,7 +172,7 @@
 
 <script>
   // =========================================================================
-  // 1. НАСТРОЙКИ ПОДКЛЮЧЕНИЯ (Вставьте сюда ваши ключи из Supabase)
+  // 1. НАСТРОЙКИ ПОДКЛЮЧЕНИЯ 
   // =========================================================================
   const SUPABASE_URL = 'https://sbtnhivzbcogtknglwxu.supabase.co/rest/v1/';
   const SUPABASE_ANON_KEY = 'sb_publishable_gw5-3ow-CHjjM6scxEQ94A_VrJV5Z-x';
@@ -177,14 +226,16 @@
           </span>
           <h2>${escapeHtml(mk.title)}</h2>
           <div class="meta">
-            <span>📅 Длительность: ${mk.days_count} зан.</span>
-            <span>💳 Стоимость: ${mk.price.toLocaleString('ru-RU')} ₽</span>
+            <span>Длительность: ${mk.days_count} зан.</span>
+            <span>Стоимость: ${mk.price.toLocaleString('ru-RU')} ₽</span>
           </div>
           ${mk.description ? `<div class="desc">${escapeHtml(mk.description)}</div>` : ''}
         </div>
         <div>
-          <div class="terms">🎨 Готовый результат заберёте с собой</div>
-          <div class="terms">📌 Оплата в студии на первом занятии (по договору)</div>
+          ${mk.technique ? `<div class="terms"><strong>Техника:</strong> ${escapeHtml(mk.technique)}</div>` : ''}
+          ${mk.surface ? `<div class="terms"><strong>Основа:</strong> ${escapeHtml(mk.surface)}</div>` : ''}
+          <div class="terms">Готовый результат заберёте с собой</div>
+          <div class="terms">Оплата МК в студии при заключении договора</div>
           <button class="btn ${mk.is_open ? 'btn-open' : 'btn-wait'}" onclick='openModal(${JSON.stringify(mk)})'>
             ${mk.is_open ? 'Записаться на МК' : 'Встать в лист ожидания'}
           </button>
@@ -320,10 +371,10 @@
         <p style="font-size:13px; color:#475569; line-height:1.45; margin-bottom:10px;">
           Мы свяжемся с вами через <b>${escapeHtml(selectedContact)}</b> по номеру <b>${escapeHtml(phone)}</b>.
         </p>
-        <div style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; padding:10px; font-size:12px; color:#334155; text-align:left; margin-bottom:12px; line-height:1.5;">
-          <b>Чтобы написать нам в ВК прямо сейчас:</b><br>
-          1. Нажмите зелёную кнопку ниже (текст заявки уже скопирован).<br>
-          2. В группе нажмите <b>«Сообщение»</b> → <b>«Вставить»</b> и отправьте.
+        <div style="background:#f8f5ef; border:1px solid #dfd5c5; border-radius:10px; padding:12px 14px; font-size:13.5px; color:#262422; text-align:left; margin-bottom:14px; line-height:1.55;">
+          <div style="font-weight:700; margin-bottom:6px; color:#1c1a19;">⚡ Чтобы написать нам в ВК прямо сейчас:</div>
+          <div style="margin-bottom:4px;"><b>1.</b> Нажмите кнопку <b>«Перейти в группу ВК»</b> - <b>текст заявки уже скопирован</b>.</div>
+          <div><b>2.</b> В группе нажмите <b>«Сообщение»</b> → <b>«Вставить»</b> и отправьте.</div>
         </div>
         <div style="display:flex; flex-direction:column; gap:8px;">
           <a href="https://vk.ru/german_art_spb" target="_blank" rel="noopener" class="btn btn-open" style="text-decoration:none; text-align:center; padding:12px; display:block;">
