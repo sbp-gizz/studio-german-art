@@ -273,6 +273,7 @@
   }
 
   function openModal(mk) {
+    window._modalOpenedAt = Date.now();
     currentMk = mk;
     selectedDays = [];
     selectedContact = 'MAX';
@@ -330,6 +331,26 @@
     const name = document.getElementById('leadName').value.trim();
     const phone = document.getElementById('leadPhone').value.trim();
     if (!name || !phone) return alert('Пожалуйста, укажите ваше имя и телефон');
+        // 1. Защита от мгновенного бота (быстрее 2 секунд)
+    if (window._modalOpenedAt && (Date.now() - window._modalOpenedAt < 2000)) {
+      return alert('Пожалуйста, проверьте данные перед отправкой.');
+    }
+
+    // 2. Проверка повторной заявки на ЭТОТ ЖЕ МК (пауза 10 минут)
+    const sentMap = JSON.parse(localStorage.getItem('ga_sent_mks') || '{}');
+    const lastForThisMk = sentMap[currentMk.id] || 0;
+    const waitMs = 10 * 60 * 1000; // 10 минут
+    if (Date.now() - lastForThisMk < waitMs) {
+      const minsLeft = Math.ceil((waitMs - (Date.now() - lastForThisMk)) / 60000);
+      return alert(`Вы уже отправили заявку на этот мастер-класс. Повторная отправка на эту же тему будет доступна через ${minsLeft} мин. (но вы можете сразу записаться на другой МК).`);
+    }
+
+    // 3. Короткая пауза 15 секунд между разными МК от спам-кликера
+    const lastAny = parseInt(localStorage.getItem('ga_last_any_ts') || '0', 10);
+    if (Date.now() - lastAny < 15000) {
+      return alert('Пожалуйста, подождите 15 секунд перед отправкой следующей заявки.');
+    }
+
 
     const btn = document.getElementById('submitBtn');
     btn.disabled = true; btn.textContent = 'Отправка...';
@@ -374,8 +395,12 @@
       : 'https://://vk.com';
 
     if (navigator.clipboard) navigator.clipboard.writeText(plainText).catch(() => {});
+    sentMap[currentMk.id] = Date.now();
+    localStorage.setItem('ga_sent_mks', JSON.stringify(sentMap));
+    localStorage.setItem('ga_last_any_ts', String(Date.now()));
 
     document.getElementById('modalContent').innerHTML = `
+
       <div style="text-align:center; padding:8px 0;">
         <div style="font-size:40px; margin-bottom:6px;">✅</div>
         <h3 style="margin:0 0 8px;">Заявка принята!</h3>
