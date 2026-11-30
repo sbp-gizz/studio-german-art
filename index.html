@@ -107,7 +107,17 @@
       margin-bottom: 12px;
       border-bottom: 1px solid #efeae1;
     }
-    .meta span { white-space: nowrap; }
+    .meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #4a443d;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #efeae1;
+    }
     .desc { font-size: 13.5px; color: #575047; line-height: 1.55; margin-bottom: 16px; }
     .terms {
       background: #f8f6f1;
@@ -227,6 +237,7 @@
           <h2>${escapeHtml(mk.title)}</h2>
           <div class="meta">
             <span>Длительность: ${mk.days_count} зан.</span>
+            ${mk.day_hours ? `<span>График: ${escapeHtml(mk.day_hours)}</span>` : ''}
             <span>Стоимость: ${mk.price.toLocaleString('ru-RU')} ₽</span>
           </div>
           ${mk.description ? `<div class="desc">${escapeHtml(mk.description)}</div>` : ''}
