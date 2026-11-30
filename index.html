@@ -95,21 +95,21 @@
 </head>
 <body>
 
-<!-- Видимая часть сайта для учеников -->
   <header>
     <h1>Студия «GERMAN-ART»</h1>
     <p>Санкт-Петербург • Анонсы мастер-классов и онлайн-запись</p>
     <div style="margin-top: 12px;">
-      <a href="https://vk.ru/club191804" target="_blank" style="display: inline-block; background: rgba(255,255,255,0.16); color: #fff; text-decoration: none; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; border: 1px solid rgba(255,255,255,0.3);">
+      <a href="https://vk.ru/german_art_spb" target="_blank" style="display: inline-block; background: rgba(255,255,255,0.16); color: #fff; text-decoration: none; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; border: 1px solid rgba(255,255,255,0.3);">
         ← Вернуться в группу ВКонтакте
       </a>
     </div>
   </header>
 
 
+
 <div class="container">
   <div class="notice-banner">
-    <strong>Важные условия:</strong> Оплата 100% в день первого посещения при подписании договора. После отправки заявки мы согласуем с вами персональную дату и время визита, чтобы занятия проходили комфортно и без очередей.
+    <strong>Важные условия:</strong> Бронирование места без предоплаты. Полная оплата курса — на первом занятии в студии при подписании договора. После заявки мы свяжемся с вами, чтобы подобрать удобные дни и время.
   </div>
 
   <!-- Сюда автоматически подгрузятся карточки мастер-классов -->
@@ -127,7 +127,7 @@
   // =========================================================================
   const SUPABASE_URL = 'https://sbtnhivzbcogtknglwxu.supabase.co/rest/v1/';
   const SUPABASE_ANON_KEY = 'sb_publishable_gw5-3ow-CHjjM6scxEQ94A_VrJV5Z-x';
-  const VK_GROUP_MESSAGE_URL = 'https://vk.ru/club191804';
+  const VK_GROUP_MESSAGE_URL = 'https://vk.ru/german_art_spb';
 
   const CLEAN_URL = SUPABASE_URL.trim().replace(/\/rest\/v1\/?$/, '').replace(/\/$/, '');
   async function sbFetch(path, options = {}) {
@@ -183,7 +183,7 @@
           ${mk.description ? `<div class="desc">${escapeHtml(mk.description)}</div>` : ''}
         </div>
         <div>
-          <div class="terms">📌 Предоплата 100% в день посещения при подписании договора</div>
+          <div class="terms">📌 Оплата в студии на первом занятии (по договору) </div>
           <button class="btn ${mk.is_open ? 'btn-open' : 'btn-wait'}" onclick='openModal(${JSON.stringify(mk)})'>
             ${mk.is_open ? 'Записаться на МК' : 'Встать в лист ожидания'}
           </button>
@@ -195,10 +195,27 @@
   // =========================================================================
   // 3. ОКНО ЗАПИСИ И ВЫБОР УДОБНЫХ ДНЕЙ
   // =========================================================================
+  let selectedContact = 'MAX';
+
+  function selectContact(el, val) {
+    document.querySelectorAll('.contact-chip').forEach(c => {
+      c.style.background = '#f8fafc';
+      c.style.color = '#1e293b';
+      c.style.borderColor = '#cbd5e1';
+    });
+    el.style.background = '#1e3a8a';
+    el.style.color = '#ffffff';
+    el.style.borderColor = '#1e3a8a';
+    selectedContact = val;
+  }
+
   function openModal(mk) {
     currentMk = mk;
     selectedDays = [];
+    selectedContact = 'MAX';
     const days = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс', 'Будни вечер', 'Любой день'];
+    const contacts = ['MAX', 'WhatsApp', 'ВКонтакте', 'Позвонить'];
+
     document.getElementById('modalContent').innerHTML = `
       <h3>${mk.is_open ? 'Запись на МК' : 'Лист ожидания'}</h3>
       <p class="sub">${escapeHtml(mk.title)} (${mk.days_count} зан. • ${mk.price.toLocaleString('ru-RU')} ₽)</p>
@@ -211,8 +228,14 @@
         <input type="tel" id="leadPhone" placeholder="+7 (999) 000-00-00" required>
       </div>
       <div class="field">
-        <label>Ссылка на страницу ВК (чтобы мы прислали дату)</label>
-        <input type="text" id="leadVk" placeholder="://vk.com...">
+        <label>Где удобнее согласовать дату и время?</label>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          ${contacts.map((c, idx) => `
+            <div class="contact-chip" onclick="selectContact(this, '${c}')" style="padding:10px; text-align:center; border-radius:8px; border:1px solid ${idx === 0 ? '#1e3a8a' : '#cbd5e1'}; background:${idx === 0 ? '#1e3a8a' : '#f8fafc'}; color:${idx === 0 ? '#fff' : '#1e293b'}; font-size:13px; font-weight:600; cursor:pointer;">
+              ${c}
+            </div>
+          `).join('')}
+        </div>
       </div>
       <div class="field">
         <label>${mk.is_open ? 'Какие дни недели вам удобны?' : 'Какие дни вам удобны, когда откроется набор?'}</label>
@@ -222,7 +245,7 @@
       </div>
       <div class="modal-actions">
         <button class="btn btn-cancel" onclick="closeModal()">Отмена</button>
-        <button class="btn ${mk.is_open ? 'btn-open' : 'btn-wait'}" onclick="submitLead()">Отправить</button>
+        <button id="submitBtn" class="btn ${mk.is_open ? 'btn-open' : 'btn-wait'}" onclick="submitLead()">Отправить</button>
       </div>
     `;
     document.getElementById('modalBg').style.display = 'flex';
@@ -230,58 +253,86 @@
 
   function toggleDay(el, day) {
     el.classList.toggle('active');
-    if (selectedDays.includes(day)) {
-      selectedDays = selectedDays.filter(d => d !== day);
-    } else {
-      selectedDays.push(day);
-    }
+    if (selectedDays.includes(day)) selectedDays = selectedDays.filter(d => d !== day);
+    else selectedDays.push(day);
   }
 
-  // =========================================================================
-  // 4. ОТПРАВКА ЗАЯВКИ В ОБЛАКО И ПЕРЕХОД В ГРУППУ ВК
-  // =========================================================================
+  function copyAndGoVk(encodedText, vkUrl) {
+    const rawText = decodeURIComponent(encodedText);
+    if (navigator.clipboard) navigator.clipboard.writeText(rawText).catch(() => {});
+    window.open(vkUrl, '_blank');
+  }
+
   async function submitLead() {
     const name = document.getElementById('leadName').value.trim();
     const phone = document.getElementById('leadPhone').value.trim();
-    const vk = document.getElementById('leadVk').value.trim();
-    if (!name || !phone) {
-      alert('Пожалуйста, укажите ваше имя и телефон.');
-      return;
-    }
+    if (!name || !phone) return alert('Пожалуйста, укажите ваше имя и телефон');
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true; btn.textContent = 'Отправка...';
+
+    const daysText = selectedDays.length ? selectedDays.join(', ') : 'Любые';
+    const noteText = `Связь: ${selectedContact} • Дни: ${daysText}`;
 
     const payload = {
       id: 'lead_' + Date.now(),
       mk_id: currentMk.id,
       student_name: name,
       phone: phone,
-      vk_link: vk,
-      preferred_days: selectedDays.join(', ') || 'Не указаны',
+      vk_link: '',
+      preferred_days: noteText,
       lead_type: currentMk.is_open ? 'booking' : 'waitlist',
       status: 'new'
     };
 
-    const { error } = await sbFetch('mk_leads', { method: 'POST', prefer: 'return=minimal', body: JSON.stringify(payload) });
-    if (error) {
-      alert('Ошибка при отправке: ' + error.message);
-      return;
+
+
+
+    const res = await fetch(`${SUPABASE_URL.replace(/\/$/, '')}/mk_leads`, {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_ANON_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'return=minimal'
+      },
+      body: JSON.stringify(payload)
+    });
+
+    if (!res.ok) {
+      btn.disabled = false; btn.textContent = 'Отправить';
+      return alert('Ошибка отправки: ' + await res.text());
     }
 
+    const plainText = `Здравствуйте! Заявка на МК «${currentMk.title}».\nИмя: ${name}\nТел: ${phone}\nСвязь: ${selectedContact}\nУдобные дни: ${daysText}`;
+    const encodedText = encodeURIComponent(plainText);
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const vkDirectLink = isMobile
+      ? 'vk://://vk.com'
+      : 'https://://vk.com';
+
+    if (navigator.clipboard) navigator.clipboard.writeText(plainText).catch(() => {});
+
     document.getElementById('modalContent').innerHTML = `
-      <div class="success-box">
-        <h4>✅ Заявка принята!</h4>
-        <p style="font-size:14px; color:#334155;">
-          ${currentMk.is_open
-            ? 'Мы получили вашу заявку и скоро назначим вам точную дату и время занятия.'
-            : 'Вы добавлены в лист ожидания. Как только мы откроем новый набор, сразу напишем вам!'}
+      <div style="text-align:center; padding:8px 0;">
+        <div style="font-size:40px; margin-bottom:6px;">✅</div>
+        <h3 style="margin:0 0 8px;">Заявка принята!</h3>
+        <p style="font-size:13px; color:#475569; line-height:1.45; margin-bottom:10px;">
+          Мы свяжемся с вами через <b>${escapeHtml(selectedContact)}</b> по номеру <b>${escapeHtml(phone)}</b>.
         </p>
-        <p style="font-size:13px; color:#475569; background:#f1f5f9; padding:10px; border-radius:8px;">
-          <strong>Важно:</strong> по правилам ВКонтакте группа не может написать первой. Нажмите кнопку ниже и отправьте любое слово (например, <b>«Жду дату»</b>) в сообщения нашей группы, чтобы получить приглашение.
-        </p>
-        <a href="${VK_GROUP_MESSAGE_URL}" target="_blank" class="btn btn-vk">💬 Получить уведомление в ВК</a>
-        <button class="btn btn-cancel" style="margin-top:10px;" onclick="closeModal()">Закрыть окно</button>
-      </div>
-    `;
+        <div style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:8px; padding:10px; font-size:12px; color:#334155; text-align:left; margin-bottom:12px; line-height:1.5;">
+          <b>Чтобы написать нам в ВК прямо сейчас:</b><br>
+          1. Нажмите зелёную кнопку ниже (текст заявки уже скопирован).<br>
+          2. В группе нажмите <b>«Сообщение»</b> → <b>«Вставить»</b> и отправьте.
+        </div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <a href="https://vk.ru/german_art_spb" target="_blank" rel="noopener" class="btn btn-open" style="text-decoration:none; text-align:center; padding:12px; display:block;">
+            💬 Перейти в группу ВК
+          </a>
+          <button class="btn btn-cancel" onclick="closeModal()" style="margin-top:2px;">Вернуться к выбору МК</button>
+        </div>
+      </div>`;
   }
+
 
   function closeModal() {
     document.getElementById('modalBg').style.display = 'none';
