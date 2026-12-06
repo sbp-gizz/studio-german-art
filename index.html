@@ -289,7 +289,7 @@
       </div>
       <div class="field">
         <label>Телефон *</label>
-        <input type="tel" id="leadPhone" placeholder="+7 (999) 000-00-00" required>
+        <input type="tel" id="leadPhone" placeholder="+7 (999) 123-45-67" maxlength="18" oninput="formatRuPhone(this)">
       </div>
       <div class="field">
         <label>Где удобнее согласовать дату и время?</label>
@@ -307,6 +307,10 @@
           ${days.map(d => `<div class="day-chip" onclick="toggleDay(this, '${d}')">${d}</div>`).join('')}
         </div>
       </div>
+        <label style="display:flex; align-items:flex-start; gap:8px; font-size:12px; color:#57534e; line-height:1.4; margin:10px 0 12px; cursor:pointer; text-align:left;">
+        <input type="checkbox" id="leadConsent" style="width:16px; height:16px; margin-top:2px; accent-color:#262321; cursor:pointer; flex-shrink:0;">
+        <span>Даю согласие на обработку моих персональных данных (имени и номера телефона), чтобы студия «GERMAN-ART» могла связаться со мной по поводу записи и расписания мастер-классов.</span>
+      </label>
       <div class="modal-actions">
         <button class="btn btn-cancel" onclick="closeModal()">Отмена</button>
         <button id="submitBtn" class="btn ${mk.is_open ? 'btn-open' : 'btn-wait'}" onclick="submitLead()">Отправить</button>
@@ -327,10 +331,38 @@
     window.open(vkUrl, '_blank');
   }
 
+  function formatRuPhone(input) {
+    let digits = input.value.replace(/\D/g, '');
+    if (!digits) {
+      input.value = '';
+      return;
+    }
+    if (digits.at(0) === '8' || digits.at(0) === '7') {
+      digits = '7' + digits.slice(1);
+    } else if (digits.at(0) === '9') {
+      digits = '7' + digits;
+    }
+    digits = digits.slice(0, 11);
+
+    let res = '+7';
+    if (digits.length > 1) res += ' (' + digits.slice(1, 4);
+    if (digits.length >= 4) res += ') ' + digits.slice(4, 7);
+    if (digits.length >= 7) res += '-' + digits.slice(7, 9);
+    if (digits.length >= 9) res += '-' + digits.slice(9, 11);
+    input.value = res;
+  }
   async function submitLead() {
     const name = document.getElementById('leadName').value.trim();
     const phone = document.getElementById('leadPhone').value.trim();
     if (!name || !phone) return alert('Пожалуйста, укажите ваше имя и телефон');
+    const phoneDigits = phone.replace(/\D/g, '');
+    if (phoneDigits.length !== 11) {
+      return alert('Пожалуйста, укажите полный номер телефона (11 цифр, например +7 999 123-45-67).');
+    }
+    const consentBox = document.getElementById('leadConsent');
+    if (!consentBox || !consentBox.checked) {
+      return alert('Пожалуйста, отметьте галочкой согласие на обработку данных, чтобы мы могли связаться с вами.');
+    }
         // 1. Защита от мгновенного бота (быстрее 2 секунд)
     if (window._modalOpenedAt && (Date.now() - window._modalOpenedAt < 2000)) {
       return alert('Пожалуйста, проверьте данные перед отправкой.');
