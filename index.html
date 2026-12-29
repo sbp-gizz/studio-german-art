@@ -180,6 +180,7 @@
   <div class="modal" id="modalContent"></div>
 </div>
 
+<script src="./catalog.js"></script>
 <script>
   // =========================================================================
   // 1. НАСТРОЙКИ ПОДКЛЮЧЕНИЯ 
@@ -211,17 +212,8 @@
   // =========================================================================
   // 2. ЗАГРУЗКА СПИСКА МАСТЕР-КЛАССОВ ИЗ БАЗЫ
   // =========================================================================
-  async function loadCatalog() {
+  function renderCatalogCards(data) {
     const container = document.getElementById('catalog');
-    if (!CLEAN_URL.startsWith('http')) {
-      container.innerHTML = '<div class="card">⚠️ Витрина ещё не подключена к базе. Вставьте Project URL и Anon Key в код файла.</div>';
-      return;
-    }
-    const { data, error } = await sbFetch('mk_catalog?select=*&order=created_at.asc');
-    if (error) {
-      container.innerHTML = `<div class="card">Ошибка загрузки: ${error.message}</div>`;
-      return;
-    }
     if (!data || data.length === 0) {
       container.innerHTML = '<div class="card">Пока нет опубликованных мастер-классов. Загляните чуть позже!</div>';
       return;
@@ -229,8 +221,7 @@
     container.innerHTML = data.map(mk => `
       <div class="card">
         <div>
-            ${mk.image_url ? `<img src="${mk.image_url}" style="width:100%; height:200px; object-fit:cover; border-radius:8px; margin-bottom:12px;">` : ''}
-
+          ${mk.image_url ? `<img src="${mk.image_url}" style="width:100%; height:200px; object-fit:cover; border-radius:8px; margin-bottom:12px;">` : ''}
           <span class="badge ${mk.is_open ? 'badge-open' : 'badge-closed'}">
             ${mk.is_open ? '● Набор открыт' : '● Набор временно закрыт'}
           </span>
@@ -238,7 +229,7 @@
           <div class="meta">
             <span>Длительность: ${mk.days_count} зан.</span>
             ${mk.day_hours ? `<span>График: ${escapeHtml(mk.day_hours)}</span>` : ''}
-            <span>Стоимость: ${mk.price.toLocaleString('ru-RU')} ₽</span>
+            <span>Стоимость: ${Number(mk.price).toLocaleString('ru-RU')} ₽</span>
           </div>
           ${mk.description ? `<div class="desc">${escapeHtml(mk.description)}</div>` : ''}
         </div>
@@ -253,6 +244,28 @@
         </div>
       </div>
     `).join('');
+  }
+
+  async function loadCatalog() {
+    const container = document.getElementById('catalog');
+    const staticList = Array.isArray(window.STATIC_MK_CATALOG) ? window.STATIC_MK_CATALOG : [];
+    if (staticList.length > 0) renderCatalogCards(staticList);
+
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 5000);
+      const { data, error } = await sbFetch('mk_catalog?select=*&order=created_at.asc', { signal: ctrl.signal });
+      clearTimeout(t);
+      if (!error && Array.isArray(data) && data.length > 0) {
+        renderCatalogCards(data);
+      } else if (staticList.length === 0) {
+        container.innerHTML = '<div class="card">Расписание обновляется, загляните через минуту или напишите нам в группу ВК!</div>';
+      }
+    } catch (e) {
+      if (staticList.length === 0) {
+        container.innerHTML = '<div class="card">Расписание обновляется, загляните через минуту или напишите нам в группу ВК!</div>';
+      }
+    }
   }
 
   // =========================================================================
@@ -404,19 +417,46 @@
 
 
 
-    const res = await fetch(`${SUPABASE_URL.replace(/\/$/, '')}/mk_leads`, {
-      method: 'POST',
-      headers: {
-        'apikey': SUPABASE_ANON_KEY,
-        'Content-Type': 'application/json',
-        'Prefer': 'return=minimal'
-      },
-      body: JSON.stringify(payload)
-    });
+    const TG_BOT_TOKEN = '9136849515:AAFYe9cl3ePa0wIwmivQLJHw4sothxuaL4g';
+    const TG_CHAT_IDS = [8639918424, 573651274];
 
-    if (!res.ok) {
-      btn.disabled = false; btn.textContent = 'Отправить';
-      return alert('Ошибка отправки: ' + await res.text());
+    let sentToDb = false;
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 5000);
+      const res = await fetch(`${CLEAN_URL}/rest/v1/mk_leads`, {
+        method: 'POST',
+        signal: ctrl.signal,
+        headers: {
+          'apikey': SUPABASE_ANON_KEY,
+          'Content-Type': 'application/json',
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify(payload)
+      });
+      clearTimeout(t);
+      if (res.ok) sentToDb = true;
+    } catch (e) {}
+
+    if (!sentToDb && TG_BOT_TOKEN.includes(':')) {
+      const typeLabel = currentMk.is_open ? '🎨 Запись на МК' : '⏳ Лист ожидания';
+      const tgMsg = `${typeLabel}: <b>${escapeHtml(currentMk.title)}</b>\n👤 Имя: <b>${escapeHtml(name)}</b>\n📞 Телефон: <code>${escapeHtml(phone)}</code>\n🗓 ${escapeHtml(noteText)}\n<i>(Отправлено напрямую с витрины)</i>`;
+      const tgUrl = 'https://' + 'api.telegram.org/bot' + TG_BOT_TOKEN + '/sendMessage';
+      let sentTg = false;
+      for (const chatId of TG_CHAT_IDS) {
+        try {
+          const r = await fetch(tgUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: chatId, text: tgMsg, parse_mode: 'HTML' })
+          });
+          if (r.ok) sentTg = true;
+        } catch (e) {}
+      }
+      if (!sentTg) {
+        btn.disabled = false; btn.textContent = 'Отправить';
+        return alert('Не удалось отправить заявку из-за сбоя связи. Нажмите кнопку ниже, чтобы написать нам в ВК!');
+      }
     }
 
     const plainText = `Здравствуйте! Заявка на МК «${currentMk.title}».\nИмя: ${name}\nТел: ${phone}\nСвязь: ${selectedContact}\nУдобные дни: ${daysText}`;
