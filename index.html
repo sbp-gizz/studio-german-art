@@ -419,8 +419,7 @@
 
 
 
-    const TG_BOT_TOKEN = '9136849515:AAFYe9cl3ePa0wIwmivQLJHw4sothxuaL4g';
-    const TG_CHAT_IDS = [8639918424, 573651274];
+    const LEAD_RELAY_URL = 'https://' + 'ВАШ_ПРОЕКТ.deno.dev';
 
     let sentToDb = false;
     try {
@@ -440,21 +439,18 @@
       if (res.ok) sentToDb = true;
     } catch (e) {}
 
-    if (!sentToDb && TG_BOT_TOKEN.includes(':')) {
+    if (!sentToDb) {
       const typeLabel = currentMk.is_open ? '🎨 Запись на МК' : '⏳ Лист ожидания';
       const tgMsg = `${typeLabel}: <b>${escapeHtml(currentMk.title)}</b>\n👤 Имя: <b>${escapeHtml(name)}</b>\n📞 Телефон: <code>${escapeHtml(phone)}</code>\n🗓 ${escapeHtml(noteText)}\n<i>(Отправлено напрямую с витрины)</i>`;
-      const tgUrl = 'https://' + 'api.telegram.org/bot' + TG_BOT_TOKEN + '/sendMessage';
       let sentTg = false;
-      for (const chatId of TG_CHAT_IDS) {
-        try {
-          const r = await fetch(tgUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ chat_id: chatId, text: tgMsg, parse_mode: 'HTML' })
-          });
-          if (r.ok) sentTg = true;
-        } catch (e) {}
-      }
+      try {
+        const r = await fetch(LEAD_RELAY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: tgMsg })
+        });
+        if (r.ok) sentTg = true;
+      } catch (e) {}
       if (!sentTg) {
         btn.disabled = false; btn.textContent = 'Отправить';
         return alert('Не удалось отправить заявку из-за сбоя связи. Нажмите кнопку ниже, чтобы написать нам в ВК!');
